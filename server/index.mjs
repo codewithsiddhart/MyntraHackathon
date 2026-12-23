@@ -85,7 +85,7 @@ try {
 
 const server = createServer(async (request, response) => {
   const url = new URL(request.url || '/', `http://${request.headers.host || 'localhost'}`);
-  if (/^\/api\/(products|me|orders|feedback)$/.test(url.pathname)) {
+  if (/^\/api\/(products|me|orders|feedback|sync|fit-data|reviews)$/.test(url.pathname)) {
     return firebaseApi ? firebaseApi(request, response) : send(response, 503, { error:'Firebase backend is not configured' });
   }
   if (url.pathname === '/api/health') return send(response, 200, { ok:true, service:'Thread storefront API',aiConfigured:Boolean(process.env.OPENAI_API_KEY) });

@@ -11,18 +11,14 @@ const auth = getAuth(initializeApp({
 export const watchUser = cb => onAuthStateChanged(auth, cb);
 export const logout = () => signOut(auth);
 
-export async function login({ name, email, password }) {
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-  } catch (e) {
-    if (!['auth/invalid-credential', 'auth/user-not-found'].includes(e.code)) throw e;
-    try {
-      const { user } = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(user, { displayName: name });
-    } catch (err) {
-      throw err.code === 'auth/email-already-in-use' ? new Error('Wrong password') : err;
-    }
+export async function login({ name, email, password, isNew }) {
+  if (!isNew) {
+    try { return (await signInWithEmailAndPassword(auth, email, password)).user.displayName; }
+    catch (e) { throw e.code === 'auth/invalid-credential' ? new Error('Wrong email or password. New here? Choose Sign up.') : e; }
   }
+  const { user } = await createUserWithEmailAndPassword(auth, email, password).catch(e => { throw e.code === 'auth/email-already-in-use' ? new Error('Account exists. Choose Sign in.') : e; });
+  await updateProfile(user, { displayName: name });
+  return name;
 }
 
 export async function api(path, method = 'GET', body) {
